@@ -1,16 +1,23 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import connectDB from './db.js';
- 
+import express from "express";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
 
 dotenv.config();
 
-// Make sure you actually call the function!
-connectDB();
-
+// create an express app
 const app = express();
+
+app.get('/health', (req, res) => {
+    res.send('Server is up and running healthy');
+});
+
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    await connectDB();
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
+startServer();

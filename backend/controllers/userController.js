@@ -80,4 +80,4 @@ export const loginUser = async (req, res) => {
         return res.status(500).json({ message: 'Unable to log in' });
     }
 };
-module.exports = userController;
+

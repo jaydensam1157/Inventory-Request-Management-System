@@ -11,6 +11,10 @@ const errorHandler = (err, req, res, next) => {
         statusCode = 400;
         message = Object.values(err.errors).map(val => val.message).join(', ');
     }
+    if (['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(err.name)) {
+        statusCode = 401;
+        message = 'Invalid or expired token';
+    }
 
     res.status(statusCode).json({ message });
 };

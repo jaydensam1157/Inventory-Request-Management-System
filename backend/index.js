@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./db');
 const authRoutes = require('./routes/authRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
+const requestRoutes = require('./routes/requestRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -17,6 +18,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/inventory', inventoryRoutes);
+app.use('/api/requests', requestRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,50 +1,38 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const httpError = require('../utils/httpError');
+const asyncHandler = require('../utils/asyncHandler');
 
-const authMiddleware = async (req, res, next) => {
-	const authorization = req.headers.authorization;
+// Checks the JWT and puts the logged-in user on req.user.
+// The user is read from the database on every call, so the role is always current.
+const protect = asyncHandler(async (req, res, next) => {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
 
-	if (!authorization) {
-		return res.status(401).json({ message: 'Authorization header is required' });
-	}
+  if (scheme !== 'Bearer' || !token) {
+    throw httpError(401, 'Not authorized: token missing');
+  }
 
-	const [scheme, token] = authorization.trim().split(/\s+/);
-	if (scheme?.toLowerCase() !== 'bearer' || !token) {
-		return res.status(401).json({ message: 'A valid Bearer token is required' });
-	}
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (err) {
+    throw httpError(401, 'Not authorized: token invalid or expired');
+  }
 
-	try {
-		const secret = process.env.JWT_SECRET;
-		if (!secret) {
-			return res.status(500).json({ message: 'Authentication is not configured' });
-		}
+  const user = await User.findById(decoded.id);
+  if (!user) throw httpError(401, 'Not authorized: user no longer exists');
 
-		const decoded = jwt.verify(token, secret);
-		const userId = decoded.id || decoded.userId || decoded._id;
-		if (!userId) {
-			return res.status(401).json({ message: 'Invalid authentication token' });
-		}
+  req.user = user;
+  next();
+});
 
-		const user = await User.findById(userId);
-		if (!user || user.isValid === false || user.isActive === false) {
-			return res.status(401).json({ message: 'User is invalid or no longer exists' });
-		}
-
-		if (user.status != null) {
-			const status = String(user.status).toLowerCase();
-			if (!['active', 'valid', 'true'].includes(status)) {
-				return res.status(403).json({ message: 'User account is not active' });
-			}
-		}
-
-		req.user = user;
-		return next();
-	} catch (error) {
-		if (error.name === 'TokenExpiredError' || error.name === 'JsonWebTokenError') {
-			return res.status(401).json({ message: 'Invalid or expired authentication token' });
-		}
-		return next(error);
-	}
+// Allows only the listed roles, e.g. authorize('ADMIN')
+const authorize = (...allowedRoles) => (req, res, next) => {
+  if (!req.user || !allowedRoles.includes(req.user.role)) {
+    return next(httpError(403, 'Forbidden: you do not have permission for this action'));
+  }
+  next();
 };
 
-module.exports = authMiddleware;
+module.exports = { protect, authorize };

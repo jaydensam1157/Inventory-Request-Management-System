@@ -1,21 +1,49 @@
-const {roles} = require('../config/roles');
+const roles = require('../config/roles');
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const validateUser = (req, res, next) => {
-    const { username, email, password, role } = req.body ?? {};
+  const { username, email, password, role } = req.body ?? {};
 
-    if(!username || !email || !password || !role) {
-        return res.status(400).json({ message: 'All fields are required' });
-    }   
+  if (!username || !email || !password) {
+    return res.status(400).json({ message: 'username, email and password are required' });
+  }
 
-    if (roles && !roles.includes(role)) {
-        return res.status(403).json({ message: 'Invalid role' });
-    }
+  if ([username, email, password].some((value) => typeof value !== 'string')) {
+    return res.status(400).json({ message: 'username, email and password must be strings' });
+  }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if(!emailRegex.test(email)) {
-        return res.status(400).json({ message: 'Invalid email format' });
-    }
-    next();
+  if (!username.trim()) {
+    return res.status(400).json({ message: 'username cannot be empty' });
+  }
+
+  if (!emailRegex.test(email.trim())) {
+    return res.status(400).json({ message: 'Invalid email format' });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).json({ message: 'Password must be at least 6 characters' });
+  }
+
+  if (role !== undefined && !roles.includes(String(role).toUpperCase())) {
+    return res.status(400).json({ message: 'Invalid role' });
+  }
+
+  next();
 };
 
-module.exports = validateUser;
+const validateLogin = (req, res, next) => {
+  const { email, username, password } = req.body ?? {};
 
+  if ((!email && !username) || !password) {
+    return res.status(400).json({ message: 'email and password are required' });
+  }
+
+  if (typeof password !== 'string' || (email && typeof email !== 'string') || (username && typeof username !== 'string')) {
+    return res.status(400).json({ message: 'email and password must be strings' });
+  }
+
+  next();
+};
+
+module.exports = { validateUser, validateLogin };

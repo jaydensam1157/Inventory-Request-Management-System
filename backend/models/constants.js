@@ -1,3 +1,7 @@
-const ROLES = Object.freeze({'user': 'admin', 'admin': 'user'});
+const REQUEST_STATUS = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+};
 
-module.exports = { ROLES };
+module.exports = { REQUEST_STATUS };

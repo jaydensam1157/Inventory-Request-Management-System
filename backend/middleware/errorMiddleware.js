@@ -4,8 +4,7 @@ const notFound = (req, res, next) => {
   next(error);
 };
 
-// Every error in the app ends up here and is sent as { message }
-// eslint-disable-next-line no-unused-vars
+
 const errorHandler = (err, req, res, next) => {
   let status = err.statusCode || 500;
   let message = err.message || 'Internal server error';

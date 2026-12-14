@@ -1,6 +1,4 @@
-// Creates the first ADMIN account.
-// Usage (from the backend folder):  npm run seed:admin
-// Needs ADMIN_EMAIL and ADMIN_PASSWORD in .env
+
 require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('../db');

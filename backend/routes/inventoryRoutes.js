@@ -4,7 +4,7 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-router.use(protect); // every inventory route needs a valid JWT
+router.use(protect);
 
 router.get('/', controller.getItems);
 router.get('/:id', controller.getItem);

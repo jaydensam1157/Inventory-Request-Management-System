@@ -34,7 +34,7 @@ const rejectRequest = asyncHandler(async (req, res) => {
   res.status(200).json(request);
 });
 
-// PATCH /:id/status with { "status": "APPROVED" | "REJECTED" }
+
 const updateStatus = asyncHandler(async (req, res) => {
   const outcome = String(req.body?.status ?? '').toUpperCase();
   if (outcome !== REQUEST_STATUS.APPROVED && outcome !== REQUEST_STATUS.REJECTED) {

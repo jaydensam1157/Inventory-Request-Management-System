@@ -9,7 +9,7 @@ const withDetails = (query) =>
     .populate('item', 'name description availableQuantity')
     .populate('requester', 'username email');
 
-// STAFF submits a request. The stock rule is enforced here, in the backend.
+
 const createRequest = async (userId, body) => {
   const itemId = body.itemId ?? body.item;
   if (!isValidId(itemId)) throw httpError(400, 'A valid itemId is required');
@@ -50,15 +50,14 @@ const getRequestById = async (id, user) => {
   const request = await withDetails(InventoryRequest.findById(id));
   if (!request) throw httpError(404, 'Request not found');
 
-  // STAFF can only see their own requests
+ 
   if (user.role !== 'ADMIN' && String(request.requestedBy) !== String(user._id)) {
     throw httpError(403, 'Forbidden: this is not your request');
   }
   return request;
 };
 
-// ADMIN approves or rejects a PENDING request.
-// Approval reduces the stock in one atomic update that only succeeds if enough stock is left.
+
 const decideRequest = async (id, adminId, outcome, remarks) => {
   if (!isValidId(id)) throw httpError(400, 'Invalid request id');
 
@@ -81,7 +80,7 @@ const decideRequest = async (id, adminId, outcome, remarks) => {
     if (!item) throw httpError(400, 'Insufficient stock to approve this request');
   }
 
-  // Only update if it is still PENDING (protects against two admins deciding at once)
+ 
   const updated = await InventoryRequest.findOneAndUpdate(
     { _id: id, status: REQUEST_STATUS.PENDING },
     {
@@ -94,7 +93,7 @@ const decideRequest = async (id, adminId, outcome, remarks) => {
   );
 
   if (!updated) {
-    // Someone else decided first, so put the stock back
+  
     if (outcome === REQUEST_STATUS.APPROVED) {
       await InventoryItem.updateOne({ _id: request.itemId }, { $inc: { availableQuantity: request.quantity } });
     }

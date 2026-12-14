@@ -19,7 +19,7 @@ const inventoryItemSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// The API returns the stock under both availableQuantity and quantity
+
 inventoryItemSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id;

@@ -2,7 +2,6 @@ const InventoryItem = require('../models/InventoryItem');
 const httpError = require('../utils/httpError');
 const { isValidId, toInteger } = require('../utils/validators');
 
-// Accepts the stock as availableQuantity or quantity
 const readQuantity = (body, { required }) => {
   const raw = body.availableQuantity ?? body.quantity;
   if (raw === undefined) {

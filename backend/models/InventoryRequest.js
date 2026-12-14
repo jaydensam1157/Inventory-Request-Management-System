@@ -23,7 +23,7 @@ const inventoryRequestSchema = new mongoose.Schema(
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
-// populate('item') and populate('requester') fill these in
+
 inventoryRequestSchema.virtual('item', {
   ref: 'InventoryItem',
   localField: 'itemId',

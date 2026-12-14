@@ -7,7 +7,7 @@ const router = express.Router();
 router.use(protect);
 
 router.post('/', authorize('STAFF'), controller.createRequest);
-router.get('/my', authorize('STAFF'), controller.getMyRequests); // must stay above '/:id'
+router.get('/my', authorize('STAFF'), controller.getMyRequests); 
 router.get('/', authorize('ADMIN'), controller.getAllRequests);
 router.get('/:id', controller.getRequestById);
 

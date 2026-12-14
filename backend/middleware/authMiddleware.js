@@ -3,8 +3,7 @@ const User = require('../models/User');
 const httpError = require('../utils/httpError');
 const asyncHandler = require('../utils/asyncHandler');
 
-// Checks the JWT and puts the logged-in user on req.user.
-// The user is read from the database on every call, so the role is always current.
+
 const protect = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
@@ -27,7 +26,7 @@ const protect = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Allows only the listed roles, e.g. authorize('ADMIN')
+
 const authorize = (...allowedRoles) => (req, res, next) => {
   if (!req.user || !allowedRoles.includes(req.user.role)) {
     return next(httpError(403, 'Forbidden: you do not have permission for this action'));

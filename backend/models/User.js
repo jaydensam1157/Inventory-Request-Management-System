@@ -12,14 +12,13 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    // select: false keeps the hash out of every query unless asked for
-    password: { type: String, required: [true, 'password is required'], select: false },
+        password: { type: String, required: [true, 'password is required'], select: false },
     role: { type: String, enum: ROLES, default: 'STAFF' },
   },
   { timestamps: true }
 );
 
-// Hash the password before saving (only when it changed)
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
@@ -29,7 +28,6 @@ userSchema.methods.comparePassword = function (plainPassword) {
   return bcrypt.compare(plainPassword, this.password);
 };
 
-// Never send the password hash or __v to the client
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id;

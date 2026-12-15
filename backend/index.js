@@ -13,8 +13,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Inventory Request Management API is running' });
+app.get('/health', (req, res) => {
+  res.json({ message: 'server is up and running healthy!' });
 });
 
 app.use('/api/auth', authRoutes);
